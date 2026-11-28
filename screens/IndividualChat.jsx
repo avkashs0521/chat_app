@@ -1,10 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -46,6 +48,16 @@ export default function IndividualChat({ route }) {
     setMessages(updated);
     setText("");
     AsyncStorage.setItem(storageKey, JSON.stringify(updated)).catch(() => {});
+    if (Platform.OS !== "web") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+  };
+
+  const shareMessage = (messageText) => {
+    if (Platform.OS !== "web") {
+      Haptics.selectionAsync().catch(() => {});
+    }
+    Share.share({ message: messageText }).catch(() => {});
   };
 
   return (
@@ -72,14 +84,17 @@ export default function IndividualChat({ route }) {
         renderItem={({ item }) => {
           const isMe = item.sender === "me";
           return (
-            <View style={[styles.bubble, isMe ? styles.mine : styles.theirs]}>
+            <Pressable
+              onLongPress={() => shareMessage(item.text)}
+              style={[styles.bubble, isMe ? styles.mine : styles.theirs]}
+            >
               <Text style={[styles.text, isMe && styles.mineText]}>
                 {item.text}
               </Text>
               <Text style={[styles.time, isMe && styles.mineText]}>
                 {item.time}
               </Text>
-            </View>
+            </Pressable>
           );
         }}
       />

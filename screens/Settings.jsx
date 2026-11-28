@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as Haptics from "expo-haptics";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 const PROFILE_KEY = "user_profile";
 
@@ -23,6 +24,11 @@ export default function Settings() {
   const saveProfile = () => {
     AsyncStorage.setItem(PROFILE_KEY, JSON.stringify({ name, status }))
       .then(() => {
+        if (Platform.OS !== "web") {
+          Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Success
+          ).catch(() => {});
+        }
         setSavedNotice(true);
         setTimeout(() => setSavedNotice(false), 1500);
       })

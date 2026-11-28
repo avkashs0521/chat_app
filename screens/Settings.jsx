@@ -12,12 +12,14 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useNotifications } from "../context/NotificationContext";
 import { useTheme } from "../context/ThemeContext";
 
 const PROFILE_KEY = "user_profile";
 
 export default function Settings() {
   const { isDark, colors, toggleTheme } = useTheme();
+  const { permissionStatus } = useNotifications();
   const [name, setName] = useState("Avkash Singh");
   const [status, setStatus] = useState("Available");
   const [savedNotice, setSavedNotice] = useState(false);
@@ -162,6 +164,14 @@ export default function Settings() {
           </Text>
           <Text style={[styles.infoValue, { color: colors.text }]}>
             {String(Platform.Version)}
+          </Text>
+        </View>
+        <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
+            Notifications
+          </Text>
+          <Text style={[styles.infoValue, { color: colors.text }]}>
+            {permissionStatus}
           </Text>
         </View>
         <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>

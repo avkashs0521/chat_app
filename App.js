@@ -1,9 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { NavigationContainer } from "@react-navigation/native";
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+} from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { NotificationProvider } from "./context/NotificationContext";
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import ChatList from "./screens/ChatList";
 import IndividualChat from "./screens/IndividualChat";
@@ -11,6 +15,7 @@ import Settings from "./screens/Settings";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const navigationRef = createNavigationContainerRef();
 
 function ChatsStack() {
   const { colors } = useTheme();
@@ -38,7 +43,7 @@ function ChatsStack() {
 function AppNavigator() {
   const { isDark, colors } = useTheme();
   return (
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Tab.Navigator
         screenOptions={({ route }) => ({
           headerStyle: { backgroundColor: colors.surface },
@@ -74,7 +79,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppNavigator />
+        <NotificationProvider navigationRef={navigationRef}>
+          <AppNavigator />
+        </NotificationProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

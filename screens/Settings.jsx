@@ -74,6 +74,20 @@ export default function Settings() {
           </Text>
         </Pressable>
       </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Device & Platform</Text>
+        <Text style={styles.infoText}>OS: {Platform.OS}</Text>
+        <Text style={styles.infoText}>Version: {String(Platform.Version)}</Text>
+        <Text style={styles.infoText}>
+          UI Mode:{" "}
+          {Platform.select({
+            ios: "Cupertino (iOS)",
+            android: "Material (Android)",
+            default: "Web",
+          })}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -93,6 +107,17 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#e5e7eb",
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOpacity: 0.06,
+        shadowRadius: 6,
+        shadowOffset: { width: 0, height: 2 },
+      },
+      android: {
+        elevation: 2,
+      },
+    }),
   },
   avatar: {
     width: 54,
@@ -150,5 +175,9 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontWeight: "700",
     fontSize: 15,
+  },
+  infoText: {
+    fontSize: 14,
+    color: "#374151",
   },
 });

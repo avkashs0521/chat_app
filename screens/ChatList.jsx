@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import {
   FlatList,
@@ -30,24 +31,45 @@ export default function ChatList({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
-      <Text style={styles.heading}>Chats</Text>
-      <View style={styles.searchWrap}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search chats..."
-          placeholderTextColor="#9ca3af"
-          value={query}
-          onChangeText={setQuery}
-        />
+      <View style={styles.header}>
+        <Text style={styles.heading}>Chats</Text>
+        <Text style={styles.countBadge}>{chats.length}</Text>
       </View>
+
+      <View style={styles.searchWrap}>
+        <View style={styles.searchBox}>
+          <Ionicons name="search" size={18} color="#94a3b8" />
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search conversations..."
+            placeholderTextColor="#94a3b8"
+            value={query}
+            onChangeText={setQuery}
+          />
+          {query.length > 0 && (
+            <Pressable onPress={() => setQuery("")} hitSlop={8}>
+              <Ionicons name="close-circle" size={18} color="#94a3b8" />
+            </Pressable>
+          )}
+        </View>
+      </View>
+
       <FlatList
         data={filteredChats}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <Pressable onPress={() => openChat(item)}>
+          <Pressable
+            onPress={() => openChat(item)}
+            style={({ pressed }) => pressed && styles.pressed}
+          >
             <ChatItem chat={item} />
           </Pressable>
         )}
+        ListEmptyComponent={
+          <View style={styles.empty}>
+            <Text style={styles.emptyText}>No chats match "{query}"</Text>
+          </View>
+        }
       />
     </SafeAreaView>
   );
@@ -58,26 +80,59 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#ffffff",
   },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingTop: 8,
+    paddingBottom: 10,
+  },
   heading: {
-    fontSize: 28,
-    fontWeight: "bold",
-    paddingHorizontal: 20,
-    paddingTop: 10,
-    paddingBottom: 8,
-    color: "#111827",
+    fontSize: 30,
+    fontWeight: "800",
+    color: "#0f172a",
+    letterSpacing: -0.5,
+  },
+  countBadge: {
+    backgroundColor: "#eff6ff",
+    color: "#2563eb",
+    fontSize: 13,
+    fontWeight: "700",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 10,
+    overflow: "hidden",
   },
   searchWrap: {
     paddingHorizontal: 16,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e5e7eb",
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#e2e8f0",
+  },
+  searchBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#f1f5f9",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    gap: 8,
+    height: 40,
   },
   searchInput: {
-    backgroundColor: "#f3f4f6",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    flex: 1,
     fontSize: 15,
-    color: "#111827",
+    color: "#0f172a",
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  empty: {
+    padding: 40,
+    alignItems: "center",
+  },
+  emptyText: {
+    color: "#94a3b8",
+    fontSize: 15,
   },
 });

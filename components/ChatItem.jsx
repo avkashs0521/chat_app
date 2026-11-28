@@ -1,28 +1,55 @@
-import { View, Text, StyleSheet } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
+
+const AVATAR_COLORS = [
+  "#2563eb",
+  "#7c3aed",
+  "#db2777",
+  "#059669",
+  "#d97706",
+  "#0891b2",
+  "#4f46e5",
+  "#dc2626",
+];
 
 export default function ChatItem({ chat }) {
   const lastMessage = chat.messages[chat.messages.length - 1];
+  const avatarBg = AVATAR_COLORS[(chat.id - 1) % AVATAR_COLORS.length];
 
   return (
     <View style={styles.container}>
-      <View style={styles.avatar}>
+      <View style={[styles.avatar, { backgroundColor: avatarBg }]}>
         <Text style={styles.avatarText}>{chat.avatar}</Text>
+        <View style={styles.onlineDot} />
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.name}>{chat.name}</Text>
-        <Text style={styles.message} numberOfLines={1}>
-          {lastMessage ? lastMessage.text : "No messages yet"}
-        </Text>
-      </View>
+        <View style={styles.topRow}>
+          <Text style={styles.name} numberOfLines={1}>
+            {chat.name}
+          </Text>
+          <Text
+            style={[
+              styles.time,
+              chat.unreadCount > 0 && styles.timeUnread,
+            ]}
+          >
+            {lastMessage?.time}
+          </Text>
+        </View>
 
-      <View style={styles.right}>
-        <Text style={styles.time}>{lastMessage?.time}</Text>
-        {chat.unreadCount > 0 && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{chat.unreadCount}</Text>
-          </View>
-        )}
+        <View style={styles.bottomRow}>
+          <Text style={styles.message} numberOfLines={1}>
+            {lastMessage
+              ? `${lastMessage.sender === "me" ? "You: " : ""}${lastMessage.text}`
+              : "No messages yet"}
+          </Text>
+
+          {chat.unreadCount > 0 && (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{chat.unreadCount}</Text>
+            </View>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -31,60 +58,84 @@ export default function ChatItem({ chat }) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    padding: 15,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     alignItems: "center",
     backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#eeeeee",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#e5e7eb",
   },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: "#2563eb",
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     justifyContent: "center",
     alignItems: "center",
-    marginRight: 12,
+    marginRight: 14,
   },
   avatarText: {
     color: "#ffffff",
     fontSize: 17,
-    fontWeight: "bold",
+    fontWeight: "700",
+  },
+  onlineDot: {
+    position: "absolute",
+    right: 1,
+    bottom: 1,
+    width: 13,
+    height: 13,
+    borderRadius: 7,
+    backgroundColor: "#22c55e",
+    borderWidth: 2,
+    borderColor: "#ffffff",
   },
   content: {
     flex: 1,
+    gap: 4,
+  },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  bottomRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
   },
   name: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: "#111827",
+    fontSize: 16,
+    fontWeight: Platform.OS === "ios" ? "600" : "700",
+    color: "#0f172a",
+    flex: 1,
   },
   message: {
     fontSize: 14,
-    color: "#6b7280",
-    marginTop: 4,
-  },
-  right: {
-    alignItems: "flex-end",
-    marginLeft: 8,
+    color: "#64748b",
+    flex: 1,
   },
   time: {
-    fontSize: 11,
-    color: "#6b7280",
+    fontSize: 12,
+    color: "#94a3b8",
+    marginLeft: 8,
+  },
+  timeUnread: {
+    color: "#2563eb",
+    fontWeight: "600",
   },
   badge: {
-    backgroundColor: "#16a34a",
-    borderRadius: 12,
+    backgroundColor: "#2563eb",
+    borderRadius: 11,
     minWidth: 22,
     height: 22,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 7,
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
   },
   badgeText: {
     color: "#ffffff",
     fontSize: 12,
-    fontWeight: "bold",
+    fontWeight: "700",
   },
 });

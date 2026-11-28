@@ -1,4 +1,6 @@
+import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useHeaderHeight } from "@react-navigation/elements";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -12,7 +14,6 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { useHeaderHeight } from "@react-navigation/elements";
 
 const REPLIES = [
   "Okay 👍",
@@ -107,7 +108,12 @@ export default function IndividualChat({ route }) {
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{chat.avatar}</Text>
         </View>
-        <Text style={styles.title}>{chat.name}</Text>
+        <View>
+          <Text style={styles.title}>{chat.name}</Text>
+          <Text style={styles.subtitle}>
+            {isTyping ? "typing..." : "Online"}
+          </Text>
+        </View>
       </View>
 
       <FlatList
@@ -128,7 +134,7 @@ export default function IndividualChat({ route }) {
               <Text style={[styles.text, isMe && styles.mineText]}>
                 {item.text}
               </Text>
-              <Text style={[styles.time, isMe && styles.mineText]}>
+              <Text style={[styles.time, isMe && styles.mineTime]}>
                 {item.time}
               </Text>
             </Pressable>
@@ -145,8 +151,8 @@ export default function IndividualChat({ route }) {
       <View style={styles.inputBar}>
         <TextInput
           style={styles.input}
-          placeholder="Type a message"
-          placeholderTextColor="#9aa7ae"
+          placeholder="Message..."
+          placeholderTextColor="#94a3b8"
           value={text}
           onChangeText={setText}
           onSubmitEditing={sendMessage}
@@ -158,10 +164,10 @@ export default function IndividualChat({ route }) {
           style={({ pressed }) => [
             styles.sendButton,
             !text.trim() && styles.sendDisabled,
-            pressed && { opacity: 0.8 },
+            pressed && { opacity: 0.85 },
           ]}
         >
-          <Text style={styles.sendText}>Send</Text>
+          <Ionicons name="send" size={18} color="#ffffff" />
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -171,79 +177,103 @@ export default function IndividualChat({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f6f8f9",
+    backgroundColor: "#f1f5f9",
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: "#e3e8eb",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#e2e8f0",
     backgroundColor: "#ffffff",
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#1f7aec",
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: "#2563eb",
     justifyContent: "center",
     alignItems: "center",
   },
   avatarText: {
     color: "#ffffff",
     fontWeight: "700",
+    fontSize: 14,
   },
   title: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "700",
-    color: "#111827",
+    color: "#0f172a",
+  },
+  subtitle: {
+    fontSize: 12,
+    color: "#22c55e",
+    fontWeight: "500",
   },
   list: {
-    padding: 12,
+    padding: 14,
+    gap: 4,
   },
   bubble: {
-    maxWidth: "75%",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 16,
-    marginVertical: 4,
+    maxWidth: "78%",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 18,
+    marginVertical: 2,
   },
   theirs: {
     alignSelf: "flex-start",
-    backgroundColor: "#e7ecef",
+    backgroundColor: "#ffffff",
+    borderBottomLeftRadius: 4,
+    ...Platform.select({
+      ios: {
+        shadowColor: "#000",
+        shadowOpacity: 0.04,
+        shadowRadius: 3,
+        shadowOffset: { width: 0, height: 1 },
+      },
+      android: { elevation: 1 },
+    }),
   },
   mine: {
     alignSelf: "flex-end",
-    backgroundColor: "#1f7aec",
+    backgroundColor: "#2563eb",
+    borderBottomRightRadius: 4,
   },
   text: {
-    fontSize: 16,
-    color: "#13212b",
+    fontSize: 15,
+    lineHeight: 20,
+    color: "#0f172a",
   },
   mineText: {
     color: "#ffffff",
   },
   time: {
     fontSize: 11,
-    color: "#6d7d87",
-    marginTop: 2,
+    color: "#94a3b8",
+    marginTop: 3,
     alignSelf: "flex-end",
+  },
+  mineTime: {
+    color: "rgba(255,255,255,0.75)",
   },
   typing: {
     paddingHorizontal: 16,
     paddingBottom: 6,
-    color: "#6d7d87",
+    color: "#64748b",
+    fontSize: 13,
     fontStyle: "italic",
   },
   inputBar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    padding: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#e3e8eb",
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#e2e8f0",
     backgroundColor: "#ffffff",
   },
   input: {
@@ -251,22 +281,19 @@ const styles = StyleSheet.create({
     height: 42,
     borderRadius: 21,
     paddingHorizontal: 16,
-    backgroundColor: "#f1f4f6",
-    fontSize: 16,
-    color: "#111827",
+    backgroundColor: "#f1f5f9",
+    fontSize: 15,
+    color: "#0f172a",
   },
   sendButton: {
+    width: 42,
     height: 42,
-    paddingHorizontal: 18,
     borderRadius: 21,
-    backgroundColor: "#1f7aec",
+    backgroundColor: "#2563eb",
+    alignItems: "center",
     justifyContent: "center",
   },
   sendDisabled: {
-    backgroundColor: "#a9c8f3",
-  },
-  sendText: {
-    color: "#ffffff",
-    fontWeight: "700",
+    backgroundColor: "#93c5fd",
   },
 });

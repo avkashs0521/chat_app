@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "name": "Aman Sharma",
+    "avatar": "AS",
+    "unreadCount": 0,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Aman",
+        "text": "Hey, how are you?",
+        "time": "09:00 AM"
+      },
+      {
+        "id": 2,
+        "sender": "me",
+        "text": "I am doing well!",
+        "time": "09:02 AM"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Priya Singh",
+    "avatar": "PS",
+    "unreadCount": 1,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Priya",
+        "text": "Can you share the project notes?",
+        "time": "10:07 AM"
+      },
+      {
+        "id": 2,
+        "sender": "me",
+        "text": "Sure, I will share them.",
+        "time": "10:09 AM"
+      },
+      {
+        "id": 3,
+        "sender": "Priya",
+        "text": "Sounds good to me.",
+        "time": "10:11 AM"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Rahul Verma",
+    "avatar": "RV",
+    "unreadCount": 2,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Rahul",
+        "text": "Are we working on the UI today?",
+        "time": "11:14 AM"
+      },
+      {
+        "id": 2,
+        "sender": "me",
+        "text": "Yes, building the chat list and navigation.",
+        "time": "11:16 AM"
+      },
+      {
+        "id": 3,
+        "sender": "Rahul",
+        "text": "Awesome, ping me when it is ready!",
+        "time": "11:18 AM"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Sneha Patel",
+    "avatar": "SP",
+    "unreadCount": 0,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Sneha",
+        "text": "Did you test the app on Expo Go?",
+        "time": "12:30 PM"
+      },
+      {
+        "id": 2,
+        "sender": "me",
+        "text": "Yes, running smoothly on both iOS and Android.",
+        "time": "12:34 PM"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Vikram Rao",
+    "avatar": "VR",
+    "unreadCount": 3,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Vikram",
+        "text": "Let's meet in the lab at 3 PM.",
+        "time": "01:45 PM"
+      },
+      {
+        "id": 2,
+        "sender": "Vikram",
+        "text": "Bring your laptop for the demo.",
+        "time": "01:46 PM"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Neha Gupta",
+    "avatar": "NG",
+    "unreadCount": 0,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "me",
+        "text": "Sent you the GitHub repo link.",
+        "time": "02:15 PM"
+      },
+      {
+        "id": 2,
+        "sender": "Neha",
+        "text": "Got it, thanks!",
+        "time": "02:20 PM"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Rohan Mehta",
+    "avatar": "RM",
+    "unreadCount": 1,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Rohan",
+        "text": "Check out the new navigation setup.",
+        "time": "03:05 PM"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Ananya Joshi",
+    "avatar": "AJ",
+    "unreadCount": 0,
+    "messages": [
+      {
+        "id": 1,
+        "sender": "Ananya",
+        "text": "See you in class tomorrow!",
+        "time": "04:40 PM"
+      }
+    ]
+  }
+]

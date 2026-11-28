@@ -1,10 +1,47 @@
-import { FlatList, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { useHeaderHeight } from "@react-navigation/elements";
 
 export default function IndividualChat({ route }) {
   const { chat } = route.params;
+  const headerHeight = useHeaderHeight();
+  const [messages, setMessages] = useState(chat.messages);
+  const [text, setText] = useState("");
+  const listRef = useRef(null);
+
+  const sendMessage = () => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    const newMessage = {
+      id: Date.now(),
+      sender: "me",
+      text: trimmed,
+      time: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+    };
+
+    setMessages((prev) => [...prev, newMessage]);
+    setText("");
+  };
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+      keyboardVerticalOffset={headerHeight}
+    >
       <View style={styles.header}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{chat.avatar}</Text>
@@ -13,9 +50,13 @@ export default function IndividualChat({ route }) {
       </View>
 
       <FlatList
-        data={chat.messages}
+        ref={listRef}
+        data={messages}
         keyExtractor={(item) => String(item.id)}
         contentContainerStyle={styles.list}
+        onContentSizeChange={() =>
+          listRef.current?.scrollToEnd({ animated: true })
+        }
         renderItem={({ item }) => {
           const isMe = item.sender === "me";
           return (
@@ -30,7 +71,30 @@ export default function IndividualChat({ route }) {
           );
         }}
       />
-    </View>
+
+      <View style={styles.inputBar}>
+        <TextInput
+          style={styles.input}
+          placeholder="Type a message"
+          placeholderTextColor="#9aa7ae"
+          value={text}
+          onChangeText={setText}
+          onSubmitEditing={sendMessage}
+          returnKeyType="send"
+        />
+        <Pressable
+          onPress={sendMessage}
+          disabled={!text.trim()}
+          style={({ pressed }) => [
+            styles.sendButton,
+            !text.trim() && styles.sendDisabled,
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.sendText}>Send</Text>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -96,5 +160,37 @@ const styles = StyleSheet.create({
     color: "#6d7d87",
     marginTop: 2,
     alignSelf: "flex-end",
+  },
+  inputBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    padding: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#e3e8eb",
+    backgroundColor: "#ffffff",
+  },
+  input: {
+    flex: 1,
+    height: 42,
+    borderRadius: 21,
+    paddingHorizontal: 16,
+    backgroundColor: "#f1f4f6",
+    fontSize: 16,
+    color: "#111827",
+  },
+  sendButton: {
+    height: 42,
+    paddingHorizontal: 18,
+    borderRadius: 21,
+    backgroundColor: "#1f7aec",
+    justifyContent: "center",
+  },
+  sendDisabled: {
+    backgroundColor: "#a9c8f3",
+  },
+  sendText: {
+    color: "#ffffff",
+    fontWeight: "700",
   },
 });

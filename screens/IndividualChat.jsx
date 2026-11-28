@@ -14,6 +14,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 
 const REPLIES = [
   "Okay 👍",
@@ -27,6 +28,7 @@ const REPLIES = [
 
 export default function IndividualChat({ route }) {
   const { chat } = route.params;
+  const { colors } = useTheme();
   const storageKey = `chat_messages_${chat.id}`;
   const headerHeight = useHeaderHeight();
   const [messages, setMessages] = useState(chat.messages);
@@ -100,16 +102,21 @@ export default function IndividualChat({ route }) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.surfaceAlt }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       keyboardVerticalOffset={headerHeight}
     >
-      <View style={styles.header}>
+      <View
+        style={[
+          styles.header,
+          { backgroundColor: colors.surface, borderBottomColor: colors.border },
+        ]}
+      >
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{chat.avatar}</Text>
         </View>
         <View>
-          <Text style={styles.title}>{chat.name}</Text>
+          <Text style={[styles.title, { color: colors.text }]}>{chat.name}</Text>
           <Text style={styles.subtitle}>
             {isTyping ? "typing..." : "Online"}
           </Text>
@@ -129,12 +136,29 @@ export default function IndividualChat({ route }) {
           return (
             <Pressable
               onLongPress={() => shareMessage(item.text)}
-              style={[styles.bubble, isMe ? styles.mine : styles.theirs]}
+              style={[
+                styles.bubble,
+                isMe
+                  ? [styles.mine, { backgroundColor: colors.mineBubble }]
+                  : [styles.theirs, { backgroundColor: colors.theirsBubble }],
+              ]}
             >
-              <Text style={[styles.text, isMe && styles.mineText]}>
+              <Text
+                style={[
+                  styles.text,
+                  { color: colors.text },
+                  isMe && styles.mineText,
+                ]}
+              >
                 {item.text}
               </Text>
-              <Text style={[styles.time, isMe && styles.mineTime]}>
+              <Text
+                style={[
+                  styles.time,
+                  { color: colors.textMuted },
+                  isMe && styles.mineTime,
+                ]}
+              >
                 {item.time}
               </Text>
             </Pressable>
@@ -143,16 +167,24 @@ export default function IndividualChat({ route }) {
       />
 
       {isTyping && (
-        <Text style={styles.typing}>
+        <Text style={[styles.typing, { color: colors.textSecondary }]}>
           {chat.name.split(" ")[0]} is typing…
         </Text>
       )}
 
-      <View style={styles.inputBar}>
+      <View
+        style={[
+          styles.inputBar,
+          { backgroundColor: colors.surface, borderTopColor: colors.border },
+        ]}
+      >
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            { backgroundColor: colors.surfaceAlt, color: colors.text },
+          ]}
           placeholder="Message..."
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.textMuted}
           value={text}
           onChangeText={setText}
           onSubmitEditing={sendMessage}

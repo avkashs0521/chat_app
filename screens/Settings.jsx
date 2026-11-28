@@ -7,14 +7,17 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   View,
 } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 
 const PROFILE_KEY = "user_profile";
 
 export default function Settings() {
+  const { isDark, colors, toggleTheme } = useTheme();
   const [name, setName] = useState("Avkash Singh");
   const [status, setStatus] = useState("Available");
   const [savedNotice, setSavedNotice] = useState(false);
@@ -52,13 +55,16 @@ export default function Settings() {
     .join("");
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.surfaceAlt }]}
+      contentContainerStyle={styles.content}
+    >
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials || "U"}</Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{name}</Text>
+          <Text style={[styles.name, { color: colors.text }]}>{name}</Text>
           <View style={styles.statusRow}>
             <View style={styles.statusDot} />
             <Text style={styles.status}>{status}</Text>
@@ -66,21 +72,58 @@ export default function Settings() {
         </View>
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>PROFILE</Text>
+      <View style={[styles.section, { backgroundColor: colors.surface }]}>
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+          APPEARANCE
+        </Text>
+        <View style={styles.switchRow}>
+          <Text style={[styles.switchLabel, { color: colors.text }]}>
+            Dark Mode
+          </Text>
+          <Switch
+            value={isDark}
+            onValueChange={() => {
+              if (Platform.OS !== "web") {
+                Haptics.selectionAsync().catch(() => {});
+              }
+              toggleTheme();
+            }}
+            trackColor={{ false: "#cbd5e1", true: "#2563eb" }}
+          />
+        </View>
+      </View>
+
+      <View style={[styles.section, { backgroundColor: colors.surface }]}>
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+          PROFILE
+        </Text>
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              backgroundColor: colors.inputBg,
+              borderColor: colors.border,
+              color: colors.text,
+            },
+          ]}
           value={name}
           onChangeText={setName}
           placeholder="Display name"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.textMuted}
         />
         <TextInput
-          style={styles.input}
+          style={[
+            styles.input,
+            {
+              backgroundColor: colors.inputBg,
+              borderColor: colors.border,
+              color: colors.text,
+            },
+          ]}
           value={status}
           onChangeText={setStatus}
           placeholder="Status"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={colors.textMuted}
         />
         <Pressable
           style={({ pressed }) => [
@@ -101,19 +144,31 @@ export default function Settings() {
         </Pressable>
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>DEVICE & PLATFORM</Text>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Operating System</Text>
-          <Text style={styles.infoValue}>{Platform.OS}</Text>
+      <View style={[styles.section, { backgroundColor: colors.surface }]}>
+        <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+          DEVICE & PLATFORM
+        </Text>
+        <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
+            Operating System
+          </Text>
+          <Text style={[styles.infoValue, { color: colors.text }]}>
+            {Platform.OS}
+          </Text>
         </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>OS Version</Text>
-          <Text style={styles.infoValue}>{String(Platform.Version)}</Text>
+        <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
+            OS Version
+          </Text>
+          <Text style={[styles.infoValue, { color: colors.text }]}>
+            {String(Platform.Version)}
+          </Text>
         </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>UI Mode</Text>
-          <Text style={styles.infoValue}>
+        <View style={[styles.infoRow, { borderBottomColor: colors.border }]}>
+          <Text style={[styles.infoLabel, { color: colors.textSecondary }]}>
+            UI Mode
+          </Text>
+          <Text style={[styles.infoValue, { color: colors.text }]}>
             {Platform.select({
               ios: "Cupertino (iOS)",
               android: "Material (Android)",
@@ -244,5 +299,14 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
     color: "#0f172a",
+  },
+  switchRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  switchLabel: {
+    fontSize: 15,
+    fontWeight: "600",
   },
 });

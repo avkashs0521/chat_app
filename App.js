@@ -4,6 +4,7 @@ import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import ChatList from "./screens/ChatList";
 import IndividualChat from "./screens/IndividualChat";
 import Settings from "./screens/Settings";
@@ -12,8 +13,14 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function ChatsStack() {
+  const { colors } = useTheme();
   return (
-    <Stack.Navigator>
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.text,
+      }}
+    >
       <Stack.Screen
         name="Chat List"
         component={ChatList}
@@ -28,32 +35,47 @@ function ChatsStack() {
   );
 }
 
+function AppNavigator() {
+  const { isDark, colors } = useTheme();
+  return (
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          tabBarStyle: {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.border,
+          },
+          tabBarActiveTintColor: colors.primary,
+          tabBarInactiveTintColor: colors.textSecondary,
+          tabBarIcon: ({ color, size }) => {
+            const icon =
+              route.name === "Chats"
+                ? "chatbubbles-outline"
+                : "settings-outline";
+            return <Ionicons name={icon} size={size} color={color} />;
+          },
+        })}
+      >
+        <Tab.Screen
+          name="Chats"
+          component={ChatsStack}
+          options={{ headerShown: false }}
+        />
+        <Tab.Screen name="Settings" component={Settings} />
+      </Tab.Navigator>
+      <StatusBar style={isDark ? "light" : "dark"} />
+    </NavigationContainer>
+  );
+}
+
 export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <Tab.Navigator
-          screenOptions={({ route }) => ({
-            tabBarActiveTintColor: "#1f7aec",
-            tabBarInactiveTintColor: "#6b7280",
-            tabBarIcon: ({ color, size }) => {
-              const icon =
-                route.name === "Chats"
-                  ? "chatbubbles-outline"
-                  : "settings-outline";
-              return <Ionicons name={icon} size={size} color={color} />;
-            },
-          })}
-        >
-          <Tab.Screen
-            name="Chats"
-            component={ChatsStack}
-            options={{ headerShown: false }}
-          />
-          <Tab.Screen name="Settings" component={Settings} />
-        </Tab.Navigator>
-        <StatusBar style="dark" />
-      </NavigationContainer>
+      <ThemeProvider>
+        <AppNavigator />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

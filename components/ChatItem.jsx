@@ -1,4 +1,5 @@
 import { Platform, StyleSheet, Text, View } from "react-native";
+import { useTheme } from "../context/ThemeContext";
 
 const AVATAR_COLORS = [
   "#2563eb",
@@ -12,25 +13,34 @@ const AVATAR_COLORS = [
 ];
 
 export default function ChatItem({ chat }) {
+  const { colors } = useTheme();
   const lastMessage = chat.messages[chat.messages.length - 1];
   const avatarBg = AVATAR_COLORS[(chat.id - 1) % AVATAR_COLORS.length];
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: colors.surface, borderBottomColor: colors.border },
+      ]}
+    >
       <View style={[styles.avatar, { backgroundColor: avatarBg }]}>
         <Text style={styles.avatarText}>{chat.avatar}</Text>
-        <View style={styles.onlineDot} />
+        <View
+          style={[styles.onlineDot, { borderColor: colors.surface }]}
+        />
       </View>
 
       <View style={styles.content}>
         <View style={styles.topRow}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
             {chat.name}
           </Text>
           <Text
             style={[
               styles.time,
-              chat.unreadCount > 0 && styles.timeUnread,
+              { color: colors.textMuted },
+              chat.unreadCount > 0 && { color: colors.primary, fontWeight: "600" },
             ]}
           >
             {lastMessage?.time}
@@ -38,14 +48,17 @@ export default function ChatItem({ chat }) {
         </View>
 
         <View style={styles.bottomRow}>
-          <Text style={styles.message} numberOfLines={1}>
+          <Text
+            style={[styles.message, { color: colors.textSecondary }]}
+            numberOfLines={1}
+          >
             {lastMessage
               ? `${lastMessage.sender === "me" ? "You: " : ""}${lastMessage.text}`
               : "No messages yet"}
           </Text>
 
           {chat.unreadCount > 0 && (
-            <View style={styles.badge}>
+            <View style={[styles.badge, { backgroundColor: colors.primary }]}>
               <Text style={styles.badgeText}>{chat.unreadCount}</Text>
             </View>
           )}

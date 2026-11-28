@@ -10,9 +10,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import ChatItem from "../components/ChatItem";
+import { useTheme } from "../context/ThemeContext";
 import initialChats from "../data/chats.json";
 
 export default function ChatList({ navigation }) {
+  const { colors } = useTheme();
   const [chats, setChats] = useState(initialChats);
   const [query, setQuery] = useState("");
 
@@ -30,25 +32,28 @@ export default function ChatList({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      edges={["top"]}
+    >
       <View style={styles.header}>
-        <Text style={styles.heading}>Chats</Text>
+        <Text style={[styles.heading, { color: colors.text }]}>Chats</Text>
         <Text style={styles.countBadge}>{chats.length}</Text>
       </View>
 
-      <View style={styles.searchWrap}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color="#94a3b8" />
+      <View style={[styles.searchWrap, { borderBottomColor: colors.border }]}>
+        <View style={[styles.searchBox, { backgroundColor: colors.surfaceAlt }]}>
+          <Ionicons name="search" size={18} color={colors.textMuted} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.text }]}
             placeholder="Search conversations..."
-            placeholderTextColor="#94a3b8"
+            placeholderTextColor={colors.textMuted}
             value={query}
             onChangeText={setQuery}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color="#94a3b8" />
+              <Ionicons name="close-circle" size={18} color={colors.textMuted} />
             </Pressable>
           )}
         </View>

@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useRef, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -13,10 +14,19 @@ import { useHeaderHeight } from "@react-navigation/elements";
 
 export default function IndividualChat({ route }) {
   const { chat } = route.params;
+  const storageKey = `chat_messages_${chat.id}`;
   const headerHeight = useHeaderHeight();
   const [messages, setMessages] = useState(chat.messages);
   const [text, setText] = useState("");
   const listRef = useRef(null);
+
+  useEffect(() => {
+    AsyncStorage.getItem(storageKey)
+      .then((saved) => {
+        if (saved) setMessages(JSON.parse(saved));
+      })
+      .catch(() => {});
+  }, [storageKey]);
 
   const sendMessage = () => {
     const trimmed = text.trim();
@@ -32,8 +42,10 @@ export default function IndividualChat({ route }) {
       }),
     };
 
-    setMessages((prev) => [...prev, newMessage]);
+    const updated = [...messages, newMessage];
+    setMessages(updated);
     setText("");
+    AsyncStorage.setItem(storageKey, JSON.stringify(updated)).catch(() => {});
   };
 
   return (

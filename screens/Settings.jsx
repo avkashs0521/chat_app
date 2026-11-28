@@ -1,22 +1,72 @@
-import { StyleSheet, Text, View } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+const PROFILE_KEY = "user_profile";
 
 export default function Settings() {
+  const [name, setName] = useState("Avkash Singh");
+  const [status, setStatus] = useState("Available");
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(PROFILE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.name) setName(parsed.name);
+        if (parsed.status) setStatus(parsed.status);
+      })
+      .catch(() => {});
+  }, []);
+
+  const saveProfile = () => {
+    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify({ name, status }))
+      .then(() => {
+        setSavedNotice(true);
+        setTimeout(() => setSavedNotice(false), 1500);
+      })
+      .catch(() => {});
+  };
+
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+
   return (
     <View style={styles.container}>
       <View style={styles.card}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>AS</Text>
+          <Text style={styles.avatarText}>{initials || "U"}</Text>
         </View>
         <View>
-          <Text style={styles.name}>Avkash Singh</Text>
-          <Text style={styles.status}>Available</Text>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.status}>{status}</Text>
         </View>
       </View>
 
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>App Preferences</Text>
-        <Text style={styles.item}>Notifications: Enabled</Text>
-        <Text style={styles.item}>Theme: Light</Text>
+        <Text style={styles.sectionTitle}>Profile</Text>
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={setName}
+          placeholder="Display name"
+        />
+        <TextInput
+          style={styles.input}
+          value={status}
+          onChangeText={setStatus}
+          placeholder="Status"
+        />
+        <Pressable style={styles.saveButton} onPress={saveProfile}>
+          <Text style={styles.saveText}>
+            {savedNotice ? "Saved!" : "Save Profile"}
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -68,16 +118,31 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: "#e5e7eb",
-    gap: 8,
+    gap: 10,
   },
   sectionTitle: {
     fontSize: 14,
     fontWeight: "700",
     color: "#6b7280",
-    marginBottom: 4,
   },
-  item: {
+  input: {
+    borderWidth: 1,
+    borderColor: "#d1d5db",
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     fontSize: 15,
     color: "#111827",
+  },
+  saveButton: {
+    backgroundColor: "#1f7aec",
+    paddingVertical: 11,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+  saveText: {
+    color: "#ffffff",
+    fontWeight: "700",
+    fontSize: 15,
   },
 });

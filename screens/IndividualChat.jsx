@@ -14,13 +14,25 @@ import {
 } from "react-native";
 import { useHeaderHeight } from "@react-navigation/elements";
 
+const REPLIES = [
+  "Okay 👍",
+  "Sounds good!",
+  "Haha, true",
+  "On my way",
+  "Let me check and tell you",
+  "Can we talk after class?",
+  "Done!",
+];
+
 export default function IndividualChat({ route }) {
   const { chat } = route.params;
   const storageKey = `chat_messages_${chat.id}`;
   const headerHeight = useHeaderHeight();
   const [messages, setMessages] = useState(chat.messages);
   const [text, setText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const listRef = useRef(null);
+  const timersRef = useRef([]);
 
   useEffect(() => {
     AsyncStorage.getItem(storageKey)
@@ -28,6 +40,9 @@ export default function IndividualChat({ route }) {
         if (saved) setMessages(JSON.parse(saved));
       })
       .catch(() => {});
+    return () => {
+      timersRef.current.forEach(clearTimeout);
+    };
   }, [storageKey]);
 
   const sendMessage = () => {
@@ -51,6 +66,28 @@ export default function IndividualChat({ route }) {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
+
+    const firstName = chat.name.split(" ")[0];
+    const t1 = setTimeout(() => setIsTyping(true), 500);
+    const t2 = setTimeout(() => {
+      setIsTyping(false);
+      const replyText = REPLIES[Math.floor(Math.random() * REPLIES.length)];
+      const replyMessage = {
+        id: Date.now() + 1,
+        sender: firstName,
+        text: replyText,
+        time: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+      setMessages((prev) => {
+        const next = [...prev, replyMessage];
+        AsyncStorage.setItem(storageKey, JSON.stringify(next)).catch(() => {});
+        return next;
+      });
+    }, 1500);
+    timersRef.current.push(t1, t2);
   };
 
   const shareMessage = (messageText) => {
@@ -98,6 +135,12 @@ export default function IndividualChat({ route }) {
           );
         }}
       />
+
+      {isTyping && (
+        <Text style={styles.typing}>
+          {chat.name.split(" ")[0]} is typing…
+        </Text>
+      )}
 
       <View style={styles.inputBar}>
         <TextInput
@@ -187,6 +230,12 @@ const styles = StyleSheet.create({
     color: "#6d7d87",
     marginTop: 2,
     alignSelf: "flex-end",
+  },
+  typing: {
+    paddingHorizontal: 16,
+    paddingBottom: 6,
+    color: "#6d7d87",
+    fontStyle: "italic",
   },
   inputBar: {
     flexDirection: "row",
